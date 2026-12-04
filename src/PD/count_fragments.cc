@@ -23,7 +23,6 @@ FragmentData countFragments(const Bar& bar,
         "Bond-health vector does not match the number of bonds.");
   }
 
-  // --------------------------------------------------------------------------
   // Physical domain.
   //
   // The bar is centred on x = 0.
@@ -32,17 +31,25 @@ FragmentData countFragments(const Bar& bar,
 
   const double x_right = 0.5 * bar.L;
 
-  // --------------------------------------------------------------------------
   // Count active breakable bonds crossing each gap between physical points.
 
   std::vector<long> change(N, 0);
 
+  const std::size_t first_inside = bar.num_boundary;
+  const std::size_t last_inside = first_inside + N;
+
   for (std::size_t b = 0; b < health.size(); ++b) {
-    if (health[b] > 0.0 && bar.bond.can_break[b]) {
-      const std::size_t i = bar.bond.i[b] - bar.num_boundary;
+    const std::size_t global_i = bar.bond.i[b];
+    const std::size_t global_j = bar.bond.j[b];
+    const bool both_inside = global_i >= first_inside &&
+                             global_i < last_inside &&
+                             global_j >= first_inside && global_j < last_inside;
 
-      const std::size_t j = bar.bond.j[b] - bar.num_boundary;
-
+    // Raw cuts describe connectivity between physical particles only.
+    // A breakable interface bond must not be indexed as a physical bond.
+    if (health[b] > 0.0 && both_inside) {
+      const std::size_t i = global_i - first_inside;
+      const std::size_t j = global_j - first_inside;
       ++change[i];
       --change[j];
     }
@@ -58,7 +65,6 @@ FragmentData countFragments(const Bar& bar,
     crossing[i] = crossing[i - 1] + change[i];
   }
 
-  // --------------------------------------------------------------------------
   // Store physical gap positions and active connectivity.
 
   std::vector<double> gap_x;
@@ -79,7 +85,6 @@ FragmentData countFragments(const Bar& bar,
     active_crossing_bonds.push_back(crossing[gap]);
   }
 
-  // --------------------------------------------------------------------------
   // Raw cuts.
   //
   // A cut exists where no active breakable bond crosses the gap.
@@ -92,7 +97,6 @@ FragmentData countFragments(const Bar& bar,
     }
   }
 
-  // --------------------------------------------------------------------------
   // Raw fragment sizes.
 
   std::vector<double> raw_sizes;
@@ -109,7 +113,6 @@ FragmentData countFragments(const Bar& bar,
 
   raw_sizes.push_back(x_right - previous);
 
-  // --------------------------------------------------------------------------
   // Filter cuts using either the requested filtering length or the horizon.
 
   const double min_size = filter_length < 0.0 ? bar.horizon : filter_length;
@@ -137,7 +140,6 @@ FragmentData countFragments(const Bar& bar,
     cut_x.pop_back();
   }
 
-  // --------------------------------------------------------------------------
   // Filtered fragment sizes.
 
   std::vector<double> sizes;
@@ -154,7 +156,6 @@ FragmentData countFragments(const Bar& bar,
 
   sizes.push_back(x_right - previous);
 
-  // --------------------------------------------------------------------------
   // Return raw, filtered and connectivity information.
 
   FragmentData result;

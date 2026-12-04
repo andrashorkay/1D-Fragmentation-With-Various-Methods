@@ -1,0 +1,12 @@
+=======================================
+PF SENSITIVITY: alpha_0.5_rate_1e6
+Job: 42253684 / task 5
+MPI processes: 1
+Mesh elements: 10000
+Material zones: 200
+l0 multiplier: 0.5
+Strain rate: 1e6
+Results: /home/horkay/Fragmentation/project/data/PF/l0_sensitivity_zones200/job_42253684/alpha_0.5_rate_1e6
+=======================================
+COMPLETED: alpha_0.5_rate_1e6
+Results: /home/horkay/Fragmentation/project/data/PF/l0_sensitivity_zones200/job_42253684/alpha_0.5_rate_1e6

@@ -1,0 +1,31 @@
+{
+  "snapshot_selection": "final",
+  "raw_plateau": null,
+  "method": "PF",
+  "source_directory": "/home/andras/Documents/MA3/project/data/PF/test_42329388",
+  "run_status": "completed",
+  "snapshot_time_s": 9.021152261588688e-08,
+  "snapshot_step": null,
+  "fragment_set": "filtered_or_standard",
+  "quantity": "length",
+  "kind": "hist",
+  "normalised": false,
+  "display_unit": "mm",
+  "histogram_density": true,
+  "statistics_SI": {
+    "quantity": "length",
+    "count": 2,
+    "mean": 0.00249999999999995,
+    "median": 0.00249999999999995,
+    "standard_deviation": 4.499439538321884e-16,
+    "coefficient_of_variation": 1.7997758153287896e-13,
+    "minimum": 0.0024999999999995,
+    "maximum": 0.0025000000000004,
+    "q05": 0.002499999999999545,
+    "q25": 0.002499999999999725,
+    "q75": 0.002500000000000175,
+    "q95": 0.002500000000000355,
+    "interquartile_range": 4.497270611469872e-16,
+    "total": 0.0049999999999999
+  }
+}

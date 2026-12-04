@@ -1,0 +1,16 @@
+{
+  "method": "PF",
+  "source_directory": "/home/andras/Documents/MA3/project/data/PF/test_42329388",
+  "run_status": "completed",
+  "last_recorded_time_s": 9.021152261588688e-08,
+  "n_samples": 6,
+  "last_kinetic_energy_J": 10.27053443346307,
+  "last_recoverable_energy_J": 0.0007120370383022,
+  "last_fracture_energy_J": 0.0459428526662637,
+  "last_contact_energy_J": 0.0,
+  "last_total_energy_J": 10.31718932316764,
+  "last_external_work_J": 0.0,
+  "initial_total_energy_J": 10.15625,
+  "last_energy_error_J": -0.16093932316763926,
+  "max_relative_energy_error": 0.01688461481898807
+}

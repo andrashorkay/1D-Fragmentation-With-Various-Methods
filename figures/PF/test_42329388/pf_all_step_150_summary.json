@@ -1,0 +1,13 @@
+{
+  "method": "PF",
+  "source_directory": "/home/andras/Documents/MA3/project/data/PF/test_42329388",
+  "selected_step": 150,
+  "selected_time_s": 4.5105761307943586e-08,
+  "requested_time_us": 0.05,
+  "quantity": "all",
+  "damage_limit": 0.95,
+  "min_damage": 0.0,
+  "max_damage": 1.0,
+  "mean_damage": 0.9515865222708442,
+  "fraction_nodes_above_damage_limit": 0.9603960396039604
+}

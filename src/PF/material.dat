@@ -1,46 +1,50 @@
+# Solid mechanics: elastic material with phase-field damage coupling.
 model solid_mechanics_model [
   material phasefield no_split [
     name = bar
-    rho = 3900.0
-    E = 370000000000.0
-    nu = 0.0
-    finite_deformation = false
-    eta = 0.
-    Plane_Stress = false
-    degrade_mass = false
+    rho = 3900.0                 # Density [kg/m³].
+    E = 370000000000.0           # Young's modulus [Pa].
+    nu = 0.0                     # Poisson's ratio.
+    finite_deformation = false   # Small-strain formulation.
+    eta = 0.                    # Material viscosity parameter.
+    Plane_Stress = false         # Use plane strain rather than plane stress.
+    degrade_mass = false         # Damage does not reduce mass.
   ]
 ]
 
+# Phase-field fracture: AT1 model without a tension-compression split.
 model phase_field_model [
   phasefield linear no_split [
     name = bar
-    l0 = 1.01065e-4
-    gc = 50.0
-    E = 370000000000.0
-    nu = 0.0
+    l0 = 1.01065e-4             # Damage regularisation length [m].
+    gc = 50.0                   # Fracture energy per unit area [J/m²].
+    E = 370000000000.0          # Young's modulus [Pa].
+    nu = 0.0                    # Poisson's ratio.
     Plane_Stress = false
     irreversibility_type = tao
   ]
 ]
 
+# Geometry, loading and numerical settings.
 user parameters [
-  bar_length = 0.005
-  number_elements = 500
-  strain_rate = 10000
+  bar_length = 0.005            # Total bar length [m].
+  number_elements = 500         # Mesh resolution along the bar.
+  strain_rate = 10000           # Applied strain rate [1/s].
 
-  displacement = 0.0
-  increment_displacement = false
+  displacement = 0.0            # Optional initial end displacement [m].
+  increment_displacement = false # Skip initial static displacement step.
 
-  damage_limit = 0.95
-  time_step_factor = 0.1
+  damage_limit = 0.95           # Threshold used to identify fractured regions.
+  time_step_factor = 0.1        # Multiplier applied to the stable time step.
 
-  phase_energy_tolerance = 1e-4
-  stable_steps = 10
-  max_time = 2e-6
+  phase_energy_tolerance = 1e-4 # Tolerance for checking energy stabilisation.
+  stable_steps = 10             # Consecutive stable checks required.
+  max_time = 1e-6               # Maximum simulated physical time [s].
+  enable_early_stopping = false # Run until max_time.
 
-  dump_freq = 100
+  dump_freq = 100               # Output frequency in time steps.
 
-  output_dir = ../data/test_pf
-  diagnostics_file = energies_pf.out
-  fragment_file = fragments_pf.out
+  output_dir = ../data/test
+  diagnostics_file = energies.out
+  fragment_file = fragments.out
 ]

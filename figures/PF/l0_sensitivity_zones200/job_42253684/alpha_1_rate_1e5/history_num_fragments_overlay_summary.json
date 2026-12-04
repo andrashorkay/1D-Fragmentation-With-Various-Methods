@@ -1,0 +1,12 @@
+{
+  "analysis": "history",
+  "method": "PF",
+  "quantity": "num_fragments",
+  "source": "history",
+  "time_unit": "us",
+  "cases": [
+    "/home/andras/Documents/MA3/project/data/PF/l0_sensitivity_zones200/job_42253684/alpha_1_rate_1e5",
+    "/home/andras/Documents/MA3/project/data/PF/l0_sensitivity_zones200/job_42253684/alpha_0.5_rate_1e5",
+    "/home/andras/Documents/MA3/project/data/PF/l0_sensitivity_zones200/job_42253684/alpha_0.25_rate_1e5"
+  ]
+}

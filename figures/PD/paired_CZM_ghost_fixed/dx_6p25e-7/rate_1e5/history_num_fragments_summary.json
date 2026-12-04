@@ -1,0 +1,10 @@
+{
+  "analysis": "history",
+  "method": "PD",
+  "quantity": "num_fragments",
+  "source": "history",
+  "time_unit": "us",
+  "cases": [
+    "/home/andras/Documents/MA3/project/data/PD/paired_CZM_ghost_fixed/dx_6p25e-7/rate_1e5"
+  ]
+}

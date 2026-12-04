@@ -22,8 +22,8 @@ struct BondEvent {
   double time;
 
   std::size_t bond_id;
-  std::size_t i;
-  std::size_t j;
+  std::ptrdiff_t i;
+  std::ptrdiff_t j;
 
   double x_i;
   double x_j;

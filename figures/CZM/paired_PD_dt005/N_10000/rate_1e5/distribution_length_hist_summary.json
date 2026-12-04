@@ -1,0 +1,31 @@
+{
+  "snapshot_selection": "final",
+  "raw_plateau": null,
+  "method": "CZM",
+  "source_directory": "/home/andras/Documents/MA3/project/data/CZM/paired_PD_dt005/N_10000/rate_1e5",
+  "run_status": "completed",
+  "snapshot_time_s": 3.999996955092099e-06,
+  "snapshot_step": null,
+  "fragment_set": "filtered_or_standard",
+  "quantity": "length",
+  "kind": "hist",
+  "normalised": false,
+  "display_unit": "mm",
+  "histogram_density": true,
+  "statistics_SI": {
+    "quantity": "length",
+    "count": 58,
+    "mean": 8.620689655172414e-05,
+    "median": 7.9e-05,
+    "standard_deviation": 3.490121953243707e-05,
+    "coefficient_of_variation": 0.40485414657627,
+    "minimum": 1.6e-05,
+    "maximum": 0.000182,
+    "q05": 4.224999999999999e-05,
+    "q25": 6.3e-05,
+    "q75": 0.000103,
+    "q95": 0.0001492,
+    "interquartile_range": 3.9999999999999996e-05,
+    "total": 0.005
+  }
+}

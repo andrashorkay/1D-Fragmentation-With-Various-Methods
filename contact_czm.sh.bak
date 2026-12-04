@@ -1,0 +1,311 @@
+#!/bin/bash
+#SBATCH --job-name=czm_indep_contact_1e5
+#SBATCH --account=master
+#SBATCH --partition=academic
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --time=12:00:00
+#SBATCH --mem=6G
+#SBATCH --output=czm_indep_contact_1e5_%j.out
+#SBATCH --error=czm_indep_contact_1e5_%j.err
+
+set -euo pipefail
+
+PROJECT_DIR="${PROJECT_DIR:-$HOME/Fragmentation/project}"
+BUILD_DIR="$PROJECT_DIR/build"
+CZM_EXECUTABLE="$BUILD_DIR/fragmentation_czm"
+CZM_TEMPLATE="$PROJECT_DIR/src/CZM/material.dat"
+
+# Same independent material field as the matched PD/CZM comparison.
+PD_CASE="$PROJECT_DIR/data/PD/paired_CZM_independent_1e5/dx_6p25e-7/rate_1e5"
+PD_FIELD="$PD_CASE/material_field_used.dat"
+PD_PARAMETERS="$PD_CASE/parameters_used.dat"
+
+# Physical parameters: identical to the no-contact CZM case.
+N="10000"
+STRAIN_RATE="1e5"
+BAR_LENGTH="0.005"
+RHO="3900"
+E="370000000000"
+NU="0.0"
+SIGMA_C="262000000"
+G_C="50.0"
+
+MAX_TIME="4e-6"
+ENABLE_EARLY_STOPPING="false"
+STABLE_STEPS="10"
+COHESIVE_ENERGY_TOLERANCE="1e-4"
+TIME_STEP_FACTOR="0.1"
+DUMP_FREQ="2500"
+
+# Contact parameters.
+# penalty = 0 disables compressive cohesive-face contact.
+# A positive penalty enables it.
+# 7.4e18 = 10 * E / h, with h = 0.005 / 10000.
+CONTACT_PENALTY="7.4e18"
+CONTACT_AFTER_BREAKING="true"
+
+# Separate directories: never overwrite the no-contact results.
+RESULTS_DIR="$PROJECT_DIR/data/CZM/paired_PD_independent_contact_1e5/N_${N}/rate_${STRAIN_RATE}"
+WORK_DIR="$PROJECT_DIR/runs/CZM/paired_PD_independent_contact_1e5_${SLURM_JOB_ID:-manual}"
+
+CASE_BUILD="$WORK_DIR/build"
+CASE_CZM="$WORK_DIR/src/CZM"
+CASE_COMMON="$WORK_DIR/src/common"
+CZM_PARAM_FILE="$CASE_CZM/material.dat"
+MATERIAL_FIELD_FILE="$CASE_COMMON/material_field.dat"
+
+# ---------------------------------------------------------------------------
+# Validate inputs.
+# ---------------------------------------------------------------------------
+
+for file in "$CZM_EXECUTABLE" "$CZM_TEMPLATE" "$PD_FIELD" "$PD_PARAMETERS"; do
+    if [[ ! -f "$file" ]]; then
+        echo "ERROR: Missing required input: $file" >&2
+        exit 1
+    fi
+done
+
+if [[ ! -f "$PD_CASE/summary.out" ]]; then
+    echo "ERROR: Matched independent PD simulation is not completed." >&2
+    exit 1
+fi
+
+if [[ -d "$RESULTS_DIR" ]] && [[ -n "$(ls -A "$RESULTS_DIR")" ]]; then
+    echo "ERROR: Results directory is not empty: $RESULTS_DIR" >&2
+    exit 1
+fi
+
+if [[ -e "$WORK_DIR" ]]; then
+    echo "ERROR: Work directory already exists: $WORK_DIR" >&2
+    exit 1
+fi
+
+awk '
+    /^[[:space:]]*#/ || NF == 0 { next }
+    NF < 3 || $2 <= 0 || $3 <= 0 { invalid = 1 }
+    { count++ }
+    END { if (invalid || count < 2) exit 1 }
+' "$PD_FIELD" || {
+    echo "ERROR: Invalid material field." >&2
+    exit 1
+}
+
+# ---------------------------------------------------------------------------
+# Prepare isolated run directory.
+# ---------------------------------------------------------------------------
+
+mkdir -p "$CASE_BUILD" "$CASE_CZM" "$CASE_COMMON" \
+         "$RESULTS_DIR/fields"
+
+cp "$CZM_EXECUTABLE" "$CASE_BUILD/fragmentation_czm"
+cp "$CZM_TEMPLATE" "$CZM_PARAM_FILE"
+cp "$PD_FIELD" "$MATERIAL_FIELD_FILE"
+cp "$PD_FIELD" "$RESULTS_DIR/material_field_used.dat"
+cp "$PD_PARAMETERS" "$RESULTS_DIR/pd_parameters_used.dat"
+
+cmp -s "$PD_FIELD" "$MATERIAL_FIELD_FILE"
+cmp -s "$PD_FIELD" "$RESULTS_DIR/material_field_used.dat"
+
+FIELD_SHA256="$(sha256sum "$PD_FIELD" | awk '{print $1}')"
+printf '%s\n' "$FIELD_SHA256" > "$RESULTS_DIR/material_field.sha256"
+
+ln -s "$RESULTS_DIR" "$CASE_BUILD/output"
+mkdir -p "$CASE_BUILD/paraview/output/cohesive-VTU/output"
+
+# ---------------------------------------------------------------------------
+# Parameter-editing functions.
+# ---------------------------------------------------------------------------
+
+set_block_parameter() {
+    local file="$1" block="$2" key="$3" value="$4"
+
+    if ! sed -n \
+        "/^[[:space:]]*${block}[[:space:]]*\[/,/^[[:space:]]*\]/p" \
+        "$file" | grep -Eq "^[[:space:]]*${key}[[:space:]]*="; then
+        echo "ERROR: '$key' missing from '$block'." >&2
+        return 1
+    fi
+
+    sed -Ei \
+        "/^[[:space:]]*${block}[[:space:]]*\[/,/^[[:space:]]*\]/ {
+            s|^([[:space:]]*)${key}[[:space:]]*=.*|\1${key} = ${value}|
+        }" "$file"
+}
+
+set_user_parameter() {
+    local file="$1" key="$2" value="$3"
+
+    if ! sed -n \
+        '/^[[:space:]]*user parameters[[:space:]]*\[/,/^[[:space:]]*\]/p' \
+        "$file" | grep -Eq "^[[:space:]]*${key}[[:space:]]*="; then
+        echo "ERROR: User parameter '$key' missing." >&2
+        return 1
+    fi
+
+    sed -Ei \
+        "/^[[:space:]]*user parameters[[:space:]]*\[/,/^[[:space:]]*\]/ {
+            s|^([[:space:]]*)${key}[[:space:]]*=.*|\1${key} = ${value}|
+        }" "$file"
+}
+
+# ---------------------------------------------------------------------------
+# Material properties.
+# ---------------------------------------------------------------------------
+
+set_block_parameter "$CZM_PARAM_FILE" "material elastic" "rho" "$RHO"
+set_block_parameter "$CZM_PARAM_FILE" "material elastic" "E" "$E"
+set_block_parameter "$CZM_PARAM_FILE" "material elastic" "nu" "$NU"
+
+set_block_parameter "$CZM_PARAM_FILE" "material cohesive_linear" "sigma_c" "$SIGMA_C"
+set_block_parameter "$CZM_PARAM_FILE" "material cohesive_linear" "G_c" "$G_C"
+
+# ---------------------------------------------------------------------------
+# Enable cohesive-face contact.
+#
+# Modify only the cohesive_linear block. Add the two parameters if absent.
+# ---------------------------------------------------------------------------
+
+python3 - "$CZM_PARAM_FILE" "$CONTACT_PENALTY" "$CONTACT_AFTER_BREAKING" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+penalty = sys.argv[2]
+after_breaking = sys.argv[3]
+text = path.read_text()
+
+pattern = re.compile(
+    r'(^[ \t]*material[ \t]+cohesive_linear[ \t]*\[[^\n]*\n)'
+    r'(.*?)'
+    r'(^[ \t]*\])',
+    re.MULTILINE | re.DOTALL
+)
+
+matches = list(pattern.finditer(text))
+
+if len(matches) != 1:
+    raise RuntimeError(
+        f"Expected exactly one cohesive_linear block; found {len(matches)}"
+    )
+
+match = matches[0]
+body = match.group(2)
+
+for key, value in [
+    ("penalty", penalty),
+    ("contact_after_breaking", after_breaking),
+]:
+    expression = re.compile(
+        rf"(?m)^[ \t]*{re.escape(key)}[ \t]*=[^\n]*$"
+    )
+
+    if expression.search(body):
+        body = expression.sub(f"    {key} = {value}", body, count=1)
+    else:
+        body += f"    {key} = {value}\n"
+
+updated = (
+    text[:match.start()]
+    + match.group(1)
+    + body
+    + match.group(3)
+    + text[match.end():]
+)
+
+path.write_text(updated)
+
+print("Contact enabled:")
+print(f"  penalty = {penalty}")
+print(f"  contact_after_breaking = {after_breaking}")
+PY
+
+# ---------------------------------------------------------------------------
+# Simulation parameters.
+# ---------------------------------------------------------------------------
+
+set_user_parameter "$CZM_PARAM_FILE" "bar_length" "$BAR_LENGTH"
+set_user_parameter "$CZM_PARAM_FILE" "number_elements" "$N"
+set_user_parameter "$CZM_PARAM_FILE" "strain_rate" "$STRAIN_RATE"
+set_user_parameter "$CZM_PARAM_FILE" "max_time" "$MAX_TIME"
+set_user_parameter "$CZM_PARAM_FILE" "enable_early_stopping" "$ENABLE_EARLY_STOPPING"
+set_user_parameter "$CZM_PARAM_FILE" "stable_steps" "$STABLE_STEPS"
+set_user_parameter "$CZM_PARAM_FILE" "cohesive_energy_tolerance" "$COHESIVE_ENERGY_TOLERANCE"
+set_user_parameter "$CZM_PARAM_FILE" "time_step_factor" "$TIME_STEP_FACTOR"
+set_user_parameter "$CZM_PARAM_FILE" "dump_freq" "$DUMP_FREQ"
+set_user_parameter "$CZM_PARAM_FILE" "output_dir" "output"
+set_user_parameter "$CZM_PARAM_FILE" "output_file" "energies.out"
+set_user_parameter "$CZM_PARAM_FILE" "fragment_file" "fragments.out"
+
+# ---------------------------------------------------------------------------
+# Save configuration and metadata.
+# ---------------------------------------------------------------------------
+
+cp "$CZM_PARAM_FILE" "$RESULTS_DIR/czm_material_used.dat"
+
+cat > "$RESULTS_DIR/case_info.txt" <<EOF
+method=CZM
+comparison=PD_CZM_independent_contact
+matched_pd_case=$PD_CASE
+material_field_sha256=$FIELD_SHA256
+number_elements=$N
+strain_rate=$STRAIN_RATE
+max_time=$MAX_TIME
+time_step_factor=$TIME_STEP_FACTOR
+dump_freq=$DUMP_FREQ
+bar_length=$BAR_LENGTH
+rho=$RHO
+E=$E
+nu=$NU
+nominal_sigma_c=$SIGMA_C
+G_c=$G_C
+contact_enabled=true
+contact_penalty=$CONTACT_PENALTY
+contact_after_breaking=$CONTACT_AFTER_BREAKING
+EOF
+
+printf 'running\n' > "$RESULTS_DIR/status.txt"
+
+echo "=== CZM INDEPENDENT FIELD WITH CONTACT ==="
+echo "Material SHA256: $FIELD_SHA256"
+echo "Strain rate: $STRAIN_RATE"
+echo "Mesh elements: $N"
+echo "Maximum time: $MAX_TIME"
+echo "Contact penalty: $CONTACT_PENALTY"
+echo "Contact after breaking: $CONTACT_AFTER_BREAKING"
+echo "Results: $RESULTS_DIR"
+echo "=========================================="
+
+# ---------------------------------------------------------------------------
+# Run simulation.
+# ---------------------------------------------------------------------------
+
+cd "$CASE_BUILD"
+
+if ./fragmentation_czm > "$RESULTS_DIR/run.log" 2>&1; then
+
+    if [[ -d paraview/output ]]; then
+        mkdir -p "$RESULTS_DIR/cohesive_dumps"
+        cp -r paraview/output/. "$RESULTS_DIR/cohesive_dumps/"
+    fi
+
+    if [[ ! -f "$RESULTS_DIR/summary.out" ]]; then
+        printf 'failed_missing_summary\n' > "$RESULTS_DIR/status.txt"
+        echo "ERROR: CZM finished without summary.out." >&2
+        exit 1
+    fi
+
+    printf 'completed\n' > "$RESULTS_DIR/status.txt"
+    echo "SUCCESS: $RESULTS_DIR"
+    cat "$RESULTS_DIR/summary.out"
+
+else
+    code=$?
+    printf 'failed_exit_%s\n' "$code" > "$RESULTS_DIR/status.txt"
+
+    echo "ERROR: CZM failed (exit code $code)." >&2
+    tail -n 40 "$RESULTS_DIR/run.log" >&2 || true
+    exit "$code"
+fi

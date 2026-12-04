@@ -101,22 +101,17 @@ def _check_energy_unit(unit: EnergyUnit) -> float:
     return _ENERGY_SCALES[unit]
 
 
-def plot_energy_history(
+def selected_history_columns(
     energies: pd.DataFrame,
     *,
     quantity: EnergyQuantity = "all",
-    method: str | None = None,
-    time_unit: TimeUnit = "us",
-    energy_unit: EnergyUnit = "mJ",
-    ax: Axes | None = None,
-) -> tuple[Figure, Axes]:
-    """Plot energy components from ``energy_components(case.history)``.
+    exclude: tuple[str, ...] | list[str] = (),
+    include_total: bool = False,
+) -> list[str]:
+    """Select energy series for display, without changing their definitions.
 
-    ``quantity='all'`` plots kinetic, recoverable and fracture energy, plus
-    contact energy if recorded. ``quantity='total'`` plots the solver-recorded
-    total energy; it is never reconstructed by summing displayed components.
-    For PD, displayed recoverable energy excludes ghost-region contributions.
-    For PF, the 'fracture' component is the recorded phase-field energy.
+    The total is always the solver-recorded total, including contributions
+    that may not appear among displayed components (notably PD ghost bonds).
     """
     available = {
         "kinetic": "kinetic_energy",
@@ -128,16 +123,54 @@ def plot_energy_history(
     }
     if quantity != "all" and quantity not in available:
         raise ValueError(f"Unknown energy quantity: {quantity}")
+    unknown = set(exclude) - set(available)
+    if unknown:
+        raise ValueError(f"Unknown excluded energy quantity: {sorted(unknown)}")
 
+    if quantity == "all":
+        columns = ["kinetic_energy", "recoverable_energy", "fracture_energy"]
+        if "contact_energy" in energies:
+            columns.append("contact_energy")
+    else:
+        columns = [available[quantity]]
+
+    if include_total and "total_energy" not in columns:
+        columns.append("total_energy")
+    columns = [c for c in columns if c not in {available[q] for q in exclude}]
+    if not columns:
+        raise ValueError("No energy quantities remain to plot after --exclude")
+    missing = [column for column in columns if column not in energies]
+    if missing:
+        raise KeyError(f"Energy history missing requested columns: {missing}")
+    return columns
+
+
+def plot_energy_history(
+    energies: pd.DataFrame,
+    *,
+    quantity: EnergyQuantity = "all",
+    method: str | None = None,
+    time_unit: TimeUnit = "us",
+    energy_unit: EnergyUnit = "mJ",
+    exclude: tuple[str, ...] | list[str] = (),
+    include_total: bool = False,
+    linestyle: str = "-",
+    colors: dict[str, str] | None = None,
+    ax: Axes | None = None,
+) -> tuple[Figure, Axes]:
+    """Plot energy components from ``energy_components(case.history)``.
+
+    ``quantity='all'`` plots kinetic, recoverable and fracture energy, plus
+    contact energy if recorded. ``quantity='total'`` plots the solver-recorded
+    total energy; it is never reconstructed by summing displayed components.
+    For PD, displayed recoverable energy excludes ghost-region contributions.
+    For PF, the 'fracture' component is the recorded phase-field energy.
+    """
     times = _time_axis(energies, time_unit)
     scale = _check_energy_unit(energy_unit)
-    columns = (
-        ["kinetic_energy", "recoverable_energy", "fracture_energy"]
-        if quantity == "all"
-        else [available[quantity]]
+    columns = selected_history_columns(
+        energies, quantity=quantity, exclude=exclude, include_total=include_total
     )
-    if quantity == "all" and "contact_energy" in energies:
-        columns.append("contact_energy")
 
     # Validate all data before drawing onto axes.
     series = {column: _values(energies, column) * scale for column in columns}
@@ -146,7 +179,10 @@ def plot_energy_history(
         label = _ENERGY_LABELS[column]
         if method:
             label = f"{method.upper()} — {label}"
-        ax.plot(times, values, label=label)
+        plot_options = {"label": label, "linestyle": linestyle}
+        if colors is not None and column in colors:
+            plot_options["color"] = colors[column]
+        ax.plot(times, values, **plot_options)
 
     _set_time_label(ax, time_unit)
     _set_energy_label(ax, energy_unit)
@@ -259,6 +295,7 @@ def plot_energy_partition(
 
 
 __all__ = [
+    "selected_history_columns",
     "plot_energy_history",
     "plot_energy_balance",
     "plot_energy_partition",

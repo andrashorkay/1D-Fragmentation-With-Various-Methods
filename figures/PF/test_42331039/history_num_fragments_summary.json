@@ -1,0 +1,10 @@
+{
+  "analysis": "history",
+  "method": "PF",
+  "quantity": "num_fragments",
+  "source": "history",
+  "time_unit": "us",
+  "cases": [
+    "/home/andras/Documents/MA3/project/data/PF/test_42331039"
+  ]
+}

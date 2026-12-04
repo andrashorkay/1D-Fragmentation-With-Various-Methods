@@ -1,0 +1,31 @@
+{
+  "snapshot_selection": "final",
+  "raw_plateau": null,
+  "method": "PD",
+  "source_directory": "/home/andras/Documents/MA3/project/data/PD/paired_CZM_dt005/dx_6p25e-7/t_0p3us/rate_1e5",
+  "run_status": "completed",
+  "snapshot_time_s": 3.999989609888711e-06,
+  "snapshot_step": 75823,
+  "fragment_set": "raw",
+  "quantity": "length",
+  "kind": "hist",
+  "normalised": false,
+  "display_unit": "mm",
+  "histogram_density": true,
+  "statistics_SI": {
+    "quantity": "length",
+    "count": 179,
+    "mean": 2.7932960893851954e-05,
+    "median": 6.250000000001914e-07,
+    "standard_deviation": 4.148249247255258e-05,
+    "coefficient_of_variation": 1.485073230517531,
+    "minimum": 6.249999999997577e-07,
+    "maximum": 0.0001531249999999,
+    "q05": 6.249999999997577e-07,
+    "q25": 6.249999999997577e-07,
+    "q75": 6.687499999999977e-05,
+    "q95": 0.00010418749999999994,
+    "interquartile_range": 6.625000000000001e-05,
+    "total": 0.0049999999999995
+  }
+}

@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 
 using namespace akantu;
 
@@ -41,13 +42,38 @@ void generateMesh(Mesh& mesh, Real length, Real x0, Real xf, UInt N) {
            << "Transfinite Surface {1} Left;\n";
 
   geo_file.close();
+  std::cerr << "[MESH] Geometry file written" << std::endl;
+  std::cerr << "[MESH] BEFORE Gmsh" << std::endl;
 
-  // Generate the mesh using Gmsh
-  int return_code = std::system("gmsh -2 -order 1 -o bar.msh bar.geo");
-  if (return_code != 0) {
-    throw std::runtime_error("Gmsh failed to generate the mesh");
+  // Generate the mesh unless an existing mesh was supplied.
+  const char* skip_gmsh_env = std::getenv("FRAGMENTATION_SKIP_GMSH");
+
+  const bool skip_gmsh = skip_gmsh_env && std::string(skip_gmsh_env) == "1";
+
+  if (!skip_gmsh) {
+    std::cerr << "[MESH] BEFORE Gmsh" << std::endl;
+
+    const int return_code = std::system("gmsh -2 -order 1 -o bar.msh bar.geo");
+
+    if (return_code != 0) {
+      throw std::runtime_error("Gmsh failed to generate the mesh");
+    }
+
+    std::cerr << "[MESH] AFTER Gmsh" << std::endl;
+  } else {
+    std::cerr << "[MESH] Using pre-generated bar.msh" << std::endl;
+
+    std::ifstream mesh_file("bar.msh");
+
+    if (!mesh_file.good()) {
+      throw std::runtime_error(
+          "FRAGMENTATION_SKIP_GMSH=1 but bar.msh does not exist");
+    }
   }
-  std::cout << "Info    : Mesh generated" << std::endl;
+
+  std::cerr << "[MESH] BEFORE mesh.read()" << std::endl;
 
   mesh.read("bar.msh");
+
+  std::cerr << "[MESH] AFTER mesh.read()" << std::endl;
 }

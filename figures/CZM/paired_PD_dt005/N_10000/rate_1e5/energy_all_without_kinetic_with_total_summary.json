@@ -1,0 +1,16 @@
+{
+  "method": "CZM",
+  "source_directory": "/home/andras/Documents/MA3/project/data/CZM/paired_PD_dt005/N_10000/rate_1e5",
+  "run_status": "completed",
+  "last_recorded_time_s": 3.999996955092099e-06,
+  "n_samples": 267,
+  "last_kinetic_energy_J": 0.2043883346773745,
+  "last_recoverable_energy_J": 9.35721928615215e-07,
+  "last_fracture_energy_J": 0.005462568805502,
+  "last_contact_energy_J": 0.0,
+  "last_total_energy_J": 0.2098518392048051,
+  "last_external_work_J": 0.0067268238560579,
+  "initial_total_energy_J": 0.20312499999999986,
+  "last_energy_error_J": -1.5348747340812596e-08,
+  "max_relative_energy_error": 7.953401122891457e-08
+}

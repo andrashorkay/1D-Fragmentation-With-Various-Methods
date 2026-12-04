@@ -68,6 +68,7 @@ add_akantu_simulation(
 
   src/common/generate_mesh.cc
   src/common/diagnostic_writer.cc
+  src/common/material_field.cc
 )
 
 target_include_directories(
@@ -76,7 +77,6 @@ target_include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}/src/PF
   ${CMAKE_CURRENT_SOURCE_DIR}/src/common
 )
-
 
 # ============================================================================ #
 # Peridynamics
@@ -101,4 +101,27 @@ target_include_directories(
   PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/src/PD
   ${CMAKE_CURRENT_SOURCE_DIR}/src/common
+)
+
+# ============================================================================ #
+# PD with original MATLAB ghost-bond convention
+
+add_executable(fragmentation_pd_matlab_ghosts
+    src/PD_matlab_ghosts/main.cc
+    src/PD_matlab_ghosts/parameters.cc
+    src/PD_matlab_ghosts/make_bar.cc
+    src/PD_matlab_ghosts/simulate_bar.cc
+    src/PD_matlab_ghosts/bond_health.cc
+    src/PD_matlab_ghosts/count_fragments.cc
+    src/PD_matlab_ghosts/fragment_size_theory.cc
+    src/PD_matlab_ghosts/pd_diagnostic_writer.cc
+
+    src/common/material_field.cc
+)
+
+target_include_directories(
+    fragmentation_pd_matlab_ghosts
+    PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/PD_matlab_ghosts
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/common
 )

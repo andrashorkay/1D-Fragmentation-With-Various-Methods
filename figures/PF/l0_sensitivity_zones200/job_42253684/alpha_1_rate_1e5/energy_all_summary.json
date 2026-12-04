@@ -1,0 +1,16 @@
+{
+  "method": "PF",
+  "source_directory": "/home/andras/Documents/MA3/project/data/PF/l0_sensitivity_zones200/job_42253684/alpha_1_rate_1e5",
+  "run_status": "completed",
+  "last_recorded_time_s": 3.999377502598282e-06,
+  "n_samples": 665,
+  "last_kinetic_energy_J": 0.2031250162519592,
+  "last_recoverable_energy_J": 147.953938777348,
+  "last_fracture_energy_J": 0.0026410494905201,
+  "last_contact_energy_J": 0.0,
+  "last_total_energy_J": 148.1597048430905,
+  "last_external_work_J": 0.0,
+  "initial_total_energy_J": 0.203125,
+  "last_energy_error_J": -147.9565798430905,
+  "max_relative_energy_error": 0.9986290131975146
+}

@@ -84,9 +84,7 @@ std::vector<double> bondForces(const std::vector<double>& health,
   return force;
 }
 
-// ========================================================================== //
-// Prescribed boundary motion
-
+// Prescribed boundary motion (ghost nodes)
 void moveBoundary(std::vector<double>& u,
                   std::vector<double>& v,
                   double time,
@@ -100,7 +98,6 @@ void moveBoundary(std::vector<double>& u,
   }
 }
 
-// ========================================================================== //
 // Small summary helpers
 
 double
@@ -172,7 +169,6 @@ computeMomentum(const std::vector<double>& v, const Bar& bar, double rho) {
 
 } // namespace
 
-// ========================================================================== //
 // Main simulation
 
 SimulationResults simulateBar(const Parameters& params, const Bar& bar) {
@@ -465,9 +461,11 @@ SimulationResults simulateBar(const Parameters& params, const Bar& bar) {
 
         event.bond_id = b;
 
-        event.i = bi[b] - bar.num_boundary;
+        event.i = static_cast<std::ptrdiff_t>(bi[b]) -
+                  static_cast<std::ptrdiff_t>(bar.num_boundary);
 
-        event.j = bj[b] - bar.num_boundary;
+        event.j = static_cast<std::ptrdiff_t>(bj[b]) -
+                  static_cast<std::ptrdiff_t>(bar.num_boundary);
 
         event.x_i = x[bi[b]];
 
@@ -565,7 +563,6 @@ SimulationResults simulateBar(const Parameters& params, const Bar& bar) {
                 << params.stable_steps << "\n";
     }
 
-    // ------------------------------------------------------------------------
     // Stop compute-only timer before output.
 
     const auto step_end = std::chrono::steady_clock::now();
@@ -573,14 +570,12 @@ SimulationResults simulateBar(const Parameters& params, const Bar& bar) {
     simulation_wall_time +=
         std::chrono::duration<double>(step_end - step_start).count();
 
-    // ------------------------------------------------------------------------
     // Bond-event output.
 
     if (!step_events.empty()) {
       writePDBondEvents(*output_files.bond_events, step_events);
     }
 
-    // ------------------------------------------------------------------------
     // Periodic diagnostic output.
 
     if (step % params.dump_freq == 0) {
@@ -662,7 +657,6 @@ SimulationResults simulateBar(const Parameters& params, const Bar& bar) {
         std::max(max_relative_energy_error, relative_energy_error);
   }
 
-  // --------------------------------------------------------------------------
   // Stopping reason.
 
   std::string stopping_reason;
@@ -675,12 +669,10 @@ SimulationResults simulateBar(const Parameters& params, const Bar& bar) {
     stopping_reason = "maximum_time_reached";
   }
 
-  // --------------------------------------------------------------------------
   // Final fragments.
 
   const FragmentData final_fragments = countFragments(bar, health);
 
-  // --------------------------------------------------------------------------
   // Final energy state.
 
   const double E_kin_final = computeKineticEnergy(v, bar, rho);
@@ -697,7 +689,6 @@ SimulationResults simulateBar(const Parameters& params, const Bar& bar) {
 
   const double final_momentum = computeMomentum(v, bar, rho);
 
-  // --------------------------------------------------------------------------
   // Final damaged-bond state.
 
   writePDFinalDamagedBonds(
@@ -712,7 +703,6 @@ SimulationResults simulateBar(const Parameters& params, const Bar& bar) {
   const double wall_time =
       std::chrono::duration<double>(wall_end - wall_start).count();
 
-  // --------------------------------------------------------------------------
   // Final result structure.
 
   SimulationResults results{};
@@ -760,7 +750,6 @@ SimulationResults simulateBar(const Parameters& params, const Bar& bar) {
 
   results.bond_dissipated = std::move(bond_dissipated);
 
-  // --------------------------------------------------------------------------
   // Lightweight final summary.
 
   const std::string summary_path = params.output_dir + "/summary.out";
@@ -785,7 +774,6 @@ SimulationResults simulateBar(const Parameters& params, const Bar& bar) {
                  << results.max_relative_energy_error << " "
                  << results.stopping_reason << "\n";
 
-  // --------------------------------------------------------------------------
   // Terminal summary.
 
   std::cout << "Done in " << results.wall_time << " s. "

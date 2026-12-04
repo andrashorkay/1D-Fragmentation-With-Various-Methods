@@ -97,21 +97,20 @@ PointFields computePointFields(const std::vector<double>& u,
     // ----------------------------------------------------------------------
     // Point damage.
     //
-    // Only breakable bonds are included. This prevents the permanently
-    // intact ghost-boundary bonds from artificially reducing damage near
-    // the ends of the physical bar.
-
+    // Count the damage contribution at each physical endpoint only.
+    // Breakable ghost-interface bonds have exactly one physical endpoint.
     if (bar.bond.can_break[b]) {
       const double weight = bar.volume * bar.bond.overlap[b];
-
-      const std::size_t pi = i - first_inside;
-      const std::size_t pj = j - first_inside;
-
-      damage_numerator[pi] += health[b] * weight;
-      damage_numerator[pj] += health[b] * weight;
-
-      damage_denominator[pi] += weight;
-      damage_denominator[pj] += weight;
+      if (i >= first_inside && i < last_inside) {
+        const std::size_t pi = i - first_inside;
+        damage_numerator[pi] += health[b] * weight;
+        damage_denominator[pi] += weight;
+      }
+      if (j >= first_inside && j < last_inside) {
+        const std::size_t pj = j - first_inside;
+        damage_numerator[pj] += health[b] * weight;
+        damage_denominator[pj] += weight;
+      }
     }
 
     // ----------------------------------------------------------------------
@@ -221,7 +220,10 @@ ElasticEnergies computeElasticEnergies(const std::vector<double>& health,
       energies.physical += 0.5 * energy;
     }
 
-    if (bar.bond.can_break[b]) {
+    // Keep the existing PD-specific column as interior bond energy.
+    // Interface bonds are now breakable too, but must not be included in
+    // the interior-energy diagnostic used to assess bulk relaxation.
+    if (i_inside && j_inside) {
       energies.breakable += energy;
     }
   }
@@ -407,15 +409,19 @@ std::vector<double> computeHealthConnectivity(const std::vector<double>& health,
                                               const Bar& bar) {
   std::vector<double> change(bar.num_points, 0.0);
 
+  const std::size_t first_inside = bar.num_boundary;
+  const std::size_t last_inside = first_inside + bar.num_points;
+
   for (std::size_t b = 0; b < bar.bond.count; ++b) {
-    if (!bar.bond.can_break[b]) {
-      continue;
+    const std::size_t gi = bar.bond.i[b];
+    const std::size_t gj = bar.bond.j[b];
+    if (gi < first_inside || gi >= last_inside || gj < first_inside ||
+        gj >= last_inside) {
+      continue; // Ghost-interface bonds cannot index physical gaps.
     }
 
-    const std::size_t i = bar.bond.i[b] - bar.num_boundary;
-
-    const std::size_t j = bar.bond.j[b] - bar.num_boundary;
-
+    const std::size_t i = gi - first_inside;
+    const std::size_t j = gj - first_inside;
     change[i] += health[b];
     change[j] -= health[b];
   }
@@ -817,6 +823,10 @@ void writePDMetadata(const Parameters& params, const Bar& bar) {
   output << "num_bonds " << bar.bond.count << "\n";
 
   output << "num_breakable_bonds " << num_breakable << "\n";
+  output << "ghost_interface_bonds_can_break 1\n";
+  output << "ghost_only_bonds_removed 1\n";
+  output << "raw_fragment_connectivity physical_physical_only\n";
+  output << "elastic_energy_breakable_meaning physical_physical_only\n";
 
   output << "bond_law " << params.bond_law << "\n";
 
@@ -967,7 +977,6 @@ writePDSimulationDump(const Parameters& params,
 
   const double strain = rate * time;
 
-  // ------------------------------------------------------------------------
   // Common CZM-compatible diagnostics.
 
   *files.diagnostics << step << " " << time << " " << bar.dt << " "
@@ -986,13 +995,11 @@ writePDSimulationDump(const Parameters& params,
                      << field_stats.max_strain << " " << simulation_wall_time
                      << " " << simulation_wall_time_since_last_dump << "\n";
 
-  // ------------------------------------------------------------------------
   // Filtered fragments.
 
   writeFilteredFragments(
       *files.fragments, step, time, fragments, v, bar, params.density);
 
-  // ------------------------------------------------------------------------
   // Raw topology fragments.
   //
   // Mass and mean velocity are deliberately not repeated here. The raw
@@ -1001,7 +1008,6 @@ writePDSimulationDump(const Parameters& params,
 
   writeRawFragments(*files.raw_fragments, step, time, fragments, bar);
 
-  // ------------------------------------------------------------------------
   // PD-specific evolving diagnostics.
 
   *files.pd_diagnostics << step << " " << time << " " << elastic.breakable
@@ -1019,7 +1025,6 @@ writePDSimulationDump(const Parameters& params,
                         << bond_stats.max_current_stretch << " "
                         << bond_stats.max_historical_stretch << "\n";
 
-  // ------------------------------------------------------------------------
   // Spatial fields.
 
   writePointSnapshot(params, bar, step, time, u, v, acceleration, fields);
@@ -1084,12 +1089,16 @@ void writePDFinalDamagedBonds(const Parameters& params,
 
     const double current_x_j = x_j + u[j];
 
-    output << b << " " << i - bar.num_boundary << " " << j - bar.num_boundary
-           << " " << x_i << " " << x_j << " " << 0.5 * (x_i + x_j) << " "
-           << current_x_i << " " << current_x_j << " "
-           << 0.5 * (current_x_i + current_x_j) << " " << bar.bond.length[b]
-           << " " << stretch[b] << " " << health[b] << " " << max_stretch[b]
-           << " " << bar.bond.s_elastic[b] << " " << bar.bond.s_break[b] << " "
-           << bond_dissipated[b] << "\n";
+    const auto physical_i = static_cast<std::ptrdiff_t>(i) -
+                            static_cast<std::ptrdiff_t>(bar.num_boundary);
+    const auto physical_j = static_cast<std::ptrdiff_t>(j) -
+                            static_cast<std::ptrdiff_t>(bar.num_boundary);
+
+    output << b << " " << physical_i << " " << physical_j << " " << x_i << " "
+           << x_j << " " << 0.5 * (x_i + x_j) << " " << current_x_i << " "
+           << current_x_j << " " << 0.5 * (current_x_i + current_x_j) << " "
+           << bar.bond.length[b] << " " << stretch[b] << " " << health[b] << " "
+           << max_stretch[b] << " " << bar.bond.s_elastic[b] << " "
+           << bar.bond.s_break[b] << " " << bond_dissipated[b] << "\n";
   }
 }

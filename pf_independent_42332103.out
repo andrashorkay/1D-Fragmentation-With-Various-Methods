@@ -1,0 +1,8 @@
+=== RANDOM FIELD SETTINGS ===
+seed = 1
+  spatial_model = independent
+  distribution = gaussian
+  scatter = 0.05
+  points_per_correlation_length = 8
+  number_material_points = 10001
+Completed. Outputs: /home/horkay/Fragmentation/project/data/PF/test_42332103

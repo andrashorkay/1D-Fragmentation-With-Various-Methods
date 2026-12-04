@@ -1,0 +1,16 @@
+{
+  "method": "PD",
+  "source_directory": "/home/andras/Documents/MA3/project/data/PD/paired_CZM_ghost_fixed/dx_6p25e-7/rate_1e5",
+  "run_status": "completed",
+  "last_recorded_time_s": 3.999989609888711e-06,
+  "n_samples": 760,
+  "last_kinetic_energy_J": 0.2029290915904577,
+  "last_recoverable_energy_J": 0.0001809524701142,
+  "last_fracture_energy_J": 0.0067066786100393,
+  "last_contact_energy_J": 0.0,
+  "last_total_energy_J": 0.2098167937048409,
+  "last_external_work_J": 0.0066778612913602,
+  "initial_total_energy_J": 0.20312499682617197,
+  "last_energy_error_J": -1.3935587308742947e-05,
+  "max_relative_energy_error": 6.64179689187779e-05
+}

@@ -168,9 +168,22 @@ Bar makeBar(const Parameters& params, const MaterialField& material_field) {
   overlap_keep.reserve(num_bonds);
   weight_keep.reserve(num_bonds);
 
-  // keep only bonds with non-zero overlap and weight
+  // first physical point index
+  const std::size_t first_physical = num_boundary;
+
+  // Last physical point index
+  const std::size_t end_physical = num_boundary + num_points;
+
+  // mask to check if a point is physical (inside the bar) or not (ghost)
+  const auto is_physical = [&](std::size_t i) {
+    return i >= first_physical && i < end_physical;
+  };
+
+  // only keep bonds that have at least one physical point and non-zero overlap
+  // and weight
   for (std::size_t b = 0; b < num_bonds; ++b) {
-    if (overlap[b] > 0.0 && weight[b] > 0.0) {
+    if (overlap[b] > 0.0 && weight[b] > 0.0 &&
+        (is_physical(bi[b]) || is_physical(bj[b]))) {
       bi_keep.push_back(bi[b]);
       bj_keep.push_back(bj[b]);
       length_keep.push_back(bond_length[b]);
@@ -331,15 +344,12 @@ Bar makeBar(const Parameters& params, const MaterialField& material_field) {
   mean_s_elastic /= static_cast<double>(num_bonds);
   mean_s_break /= static_cast<double>(num_bonds);
 
-  // only bonds between two inside points can break. Bonds to boundary points
-  // are held together so the bar is always gripped at its ends
-  std::vector<bool> both_inside(num_bonds, false);
-  const std::size_t first_inside = num_boundary;
-  const std::size_t last_inside = num_boundary + num_points;
-  for (std::size_t b = 0; b < num_bonds; ++b) {
-    both_inside[b] = bi[b] >= first_inside && bi[b] < last_inside &&
-                     bj[b] >= first_inside && bj[b] < last_inside;
-  }
+  // Every retained interaction touches the physical bar, including bonds
+  // joining physical particles to prescribed ghost particles. These bonds
+  // must be allowed to soften and break; otherwise they store unbounded
+  // recoverable energy after the physical bar fragments.
+  // Fragment counting still considers physical-to-physical connectivity only.
+  std::vector<bool> can_break(num_bonds, true);
 
   // The largest stable time step is determined by the stiffest point.
   // The actual time step is obtained by applying the user-defined
@@ -400,7 +410,7 @@ Bar makeBar(const Parameters& params, const MaterialField& material_field) {
   bar.bond.energy_coef = std::move(energy_coef);
   bar.bond.s_elastic = std::move(s_elastic);
   bar.bond.s_break = std::move(s_break);
-  bar.bond.can_break = std::move(both_inside);
+  bar.bond.can_break = std::move(can_break);
   bar.bond.count = num_bonds;
   bar.mean_s_break = mean_s_break;
   bar.strength_pt = strength_pt;

@@ -1,0 +1,16 @@
+{
+  "method": "PD",
+  "source_directory": "/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005/rate_1e5",
+  "run_status": "completed",
+  "last_recorded_time_s": 3.999989609888711e-06,
+  "n_samples": 96,
+  "last_kinetic_energy_J": 0.2090859379085918,
+  "last_recoverable_energy_J": 0.1103126514909517,
+  "last_fracture_energy_J": 0.0065153113796826,
+  "last_contact_energy_J": 0.0,
+  "last_total_energy_J": 1.911531866429411,
+  "last_external_work_J": 1.708279991941557,
+  "initial_total_energy_J": 0.2031249968261719,
+  "last_energy_error_J": -0.0001268776616820677,
+  "max_relative_energy_error": 7.579340460640868e-05
+}

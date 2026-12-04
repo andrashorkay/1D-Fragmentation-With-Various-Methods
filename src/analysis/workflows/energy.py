@@ -47,6 +47,7 @@ def run_energy(args) -> pd.DataFrame:
     from ..plots.energy import (
         plot_energy_balance,
         plot_energy_history,
+        selected_history_columns,
         plot_energy_partition,
     )
 
@@ -61,19 +62,69 @@ def run_energy(args) -> pd.DataFrame:
     time_unit = getattr(args, "time_unit", "us")
     energy_unit = getattr(args, "energy_unit", "mJ")
     initial_energy = getattr(args, "initial_energy", None)
+    exclude = getattr(args, "exclude", [])
+    include_total = getattr(args, "include_total", False)
+    compare_method = getattr(args, "compare_method", None)
+    compare_dir = getattr(args, "compare_input", None)
 
     # Keep method-specific energy definitions in calculations/energy.py.
     components = energy_components(case.history)
     if view == "history":
         analysed = components
-        fig, _ = plot_energy_history(
+        fig, ax = plot_energy_history(
             analysed,
             method=method,
             quantity=quantity,
             time_unit=time_unit,
             energy_unit=energy_unit,
+            exclude=exclude,
+            include_total=include_total,
         )
         file_quantity = quantity
+        if compare_method is not None:
+            compare_method = compare_method.upper()
+            compare_dir = Path(compare_dir).expanduser().resolve()
+            second = energy_components(load_case(compare_method, compare_dir).history)
+            # Keep the same automatic colour for each quantity across methods;
+            # solid versus dashed lines distinguish the two simulations.
+            original_columns = selected_history_columns(
+                components, quantity=quantity, exclude=exclude,
+                include_total=include_total,
+            )
+            quantity_colors = {
+                column: line.get_color()
+                for column, line in zip(original_columns, ax.lines)
+            }
+            plot_energy_history(
+                second,
+                method=compare_method,
+                quantity=quantity,
+                time_unit=time_unit,
+                energy_unit=energy_unit,
+                exclude=exclude,
+                include_total=include_total,
+                linestyle="--",
+                colors=quantity_colors,
+                ax=ax,
+            )
+            # Long-format CSV: each simulation retains its own sampling times.
+            # Neither interpolation nor artificial time alignment is used.
+            first_columns = selected_history_columns(
+                components, quantity=quantity, exclude=exclude,
+                include_total=include_total,
+            )
+            second_columns = selected_history_columns(
+                second, quantity=quantity, exclude=exclude,
+                include_total=include_total,
+            )
+            selected_columns = list(dict.fromkeys(first_columns + second_columns))
+            analysed = pd.concat(
+                [
+                    components.reindex(columns=["time", *selected_columns]).assign(method=method),
+                    second.reindex(columns=["time", *selected_columns]).assign(method=compare_method),
+                ],
+                ignore_index=True,
+            )
     elif view == "balance":
         analysed = energy_balance_history(
             components, initial_energy=initial_energy
@@ -118,6 +169,20 @@ def run_energy(args) -> pd.DataFrame:
     if "external_work" in components:
         report["last_external_work_J"] = float(final_row["external_work"])
 
+    if compare_method is not None:
+        report["comparison"] = {
+            "method": compare_method,
+            "source_directory": str(compare_dir),
+            "run_status": (
+                "completed" if (compare_dir / "summary.out").is_file()
+                else "partial_or_unverified"
+            ),
+            "last_recorded_time_s": float(second["time"].iloc[-1]),
+            "n_samples": len(second),
+        }
+        if not (compare_dir / "summary.out").is_file():
+            warnings.warn("Comparison run has no summary.out; it may be partial.", stacklevel=2)
+
     # Balance diagnostics require a recorded total and external work, and
     # either an inferred or user-supplied initial energy. A missing balance
     # must not prevent plotting the individual energy components.
@@ -134,6 +199,9 @@ def run_energy(args) -> pd.DataFrame:
             report["max_relative_energy_error"] = (
                 energy_summary.max_relative_energy_error
             )
+
+    if compare_method is not None:
+        print(f"Comparing {method} ({case_dir}) with {compare_method} ({compare_dir})")
 
     print(f"\n{method} energy analysis: {case_dir}")
     if not is_completed:
@@ -157,6 +225,17 @@ def run_energy(args) -> pd.DataFrame:
             quantity=file_quantity,
             stacked=stacked,
         )
+        # Use unique descriptive filenames to preserve standard energy figures.
+        if view == "history" and (exclude or include_total or compare_method):
+            label = "energy_" + quantity
+            if exclude:
+                label += "_without_" + "_".join(sorted(set(exclude)))
+            if include_total:
+                label += "_with_total"
+            if compare_method:
+                label += f"_{method}_vs_{compare_method}"
+            if args.output is None:
+                path = path.with_name(label + path.suffix)
         save_figure(fig, path)
         csv_path = save_csv(analysed, path)
         json_path = save_json(report, path, allow_nan=True)

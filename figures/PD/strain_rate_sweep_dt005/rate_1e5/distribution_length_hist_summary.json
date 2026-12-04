@@ -1,0 +1,29 @@
+{
+  "method": "PD",
+  "source_directory": "/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005/rate_1e5",
+  "run_status": "completed",
+  "snapshot_time_s": 3.999989609888711e-06,
+  "snapshot_step": 75823,
+  "fragment_set": "filtered_or_standard",
+  "quantity": "length",
+  "kind": "hist",
+  "normalised": false,
+  "display_unit": "mm",
+  "histogram_density": true,
+  "statistics_SI": {
+    "quantity": "length",
+    "count": 51,
+    "mean": 9.803921568626079e-05,
+    "median": 0.000100625,
+    "standard_deviation": 3.068933808234746e-05,
+    "coefficient_of_variation": 0.3130312484399879,
+    "minimum": 6.375e-05,
+    "maximum": 0.0002012499999999,
+    "q05": 6.65625e-05,
+    "q25": 6.74999999999999e-05,
+    "q75": 0.000115625,
+    "q95": 0.00014781249999989998,
+    "interquartile_range": 4.81250000000001e-05,
+    "total": 0.0049999999999993
+  }
+}

@@ -1,0 +1,14 @@
+case,source_directory,number_elements,strain_rate,mean_fragment_size,num_fragments,size_source,fragment_snapshot_time,final_simulation_time,stopping_reason,used_in_fit
+rate_1e3,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,1000.0,0.0008333333333333334,6,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True
+rate_2e3,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,2000.0,0.0005555555555555223,9,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True
+rate_5e3,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,5000.0,0.0004999999999999701,10,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True
+rate_1e4,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,10000.0,0.0003333333333333067,15,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True
+rate_2e4,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,20000.0,0.0002631578947368105,19,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True
+rate_5e4,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,50000.0,0.00014705882352938532,34,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True
+rate_1e5,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,100000.0,9.803921568626079e-05,51,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True
+rate_2e5,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,200000.0,7.936507936506986e-05,63,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True
+rate_5e5,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,500000.0,5.154639175257733e-05,97,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True
+rate_1e6,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,1000000.0,5.1020408163265315e-05,98,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True
+rate_2e6,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,2000000.0,5.10204081632653e-05,98,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True
+rate_5e6,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,5000000.0,5.10204081632653e-05,98,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True
+rate_1e7,/home/andras/Documents/MA3/project/data/PD/strain_rate_sweep_dt005,,10000000.0,5.10204081632653e-05,98,fragments,3.999989609888711e-06,3.999989609888711e-06,maximum_time_reached,True

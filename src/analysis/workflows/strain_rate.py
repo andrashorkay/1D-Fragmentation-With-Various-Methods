@@ -11,7 +11,10 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from ..calculations.fragmentation import fit_strain_rate_scaling
+from ..calculations.fragmentation import (
+    fit_strain_rate_scaling,
+    fragment_statistics,
+)
 from ..io import load_case
 from ..io.readers import find_case_directories
 from ..plots.strain_rate import plot_strain_rate
@@ -250,12 +253,60 @@ def _rate_directories(
     return [selected[rate] for rate in sorted(selected)]
 
 
+
+def _pd_raw_fragment_length(case) -> tuple[float, int, str, float, int]:
+    """Mean length from the last saved *raw* PD fragment snapshot only.
+
+    The filtered ``fragments.out`` and ``results.out`` fragment count are
+    deliberately never used. This is a last-recorded snapshot, not evidence
+    of plateau convergence.
+    """
+    snapshot = case.final_fragments(raw=True)
+    if snapshot.empty:
+        raise ValueError(f"No raw fragment rows in {case.path / 'raw_fragments.out'}")
+    required = {"step", "time", "size"}
+    missing = required.difference(snapshot.columns)
+    if missing:
+        raise ValueError(f"raw_fragments.out missing columns: {sorted(missing)}")
+
+    step_values = pd.to_numeric(snapshot["step"], errors="raise").to_numpy(dtype=float)
+    time_values = pd.to_numeric(snapshot["time"], errors="raise").to_numpy(dtype=float)
+    if not np.all(np.isfinite(step_values)) or not np.allclose(
+        step_values, step_values[0], rtol=0, atol=0
+    ):
+        raise ValueError("Selected raw fragment snapshot contains mixed/invalid steps")
+    if not np.all(np.isfinite(time_values)) or not np.allclose(
+        time_values, time_values[0], rtol=1e-10, atol=1e-15
+    ):
+        raise ValueError("Selected raw fragment snapshot contains mixed/invalid times")
+    step = int(step_values[0])
+    if step < 0 or step != step_values[0]:
+        raise ValueError("Raw snapshot step must be a non-negative integer")
+
+    stats = fragment_statistics(snapshot)
+
+    diagnostics = getattr(case, "diagnostics", None)
+    if diagnostics is not None and not diagnostics.empty:
+        if {"step", "raw_num_fragments"}.issubset(diagnostics.columns):
+            rows = diagnostics.loc[diagnostics["step"] == step]
+            if len(rows) == 1:
+                expected = int(rows.iloc[0]["raw_num_fragments"])
+                if expected != stats.count:
+                    raise ValueError(
+                        f"PD raw fragment count mismatch at step {step}: "
+                        f"raw_fragments.out has {stats.count}; "
+                        f"pd_diagnostics.out reports {expected}"
+                    )
+
+    return stats.mean_size, stats.count, "raw_fragments_last_saved", float(time_values[0]), step
+
+
 def run_strain_rate(args) -> pd.DataFrame:
     """Load a rate_* sweep, fit scaling, and plot mean fragment length.
 
     Every run must contain a final summary.out so that interrupted simulations
-    cannot silently enter a published fit.  Each row documents the origin of
-    its fragment-size measurement.
+    cannot silently enter a published fit. For PD, only raw_fragments.out is
+    used: the last saved raw snapshot is not necessarily a stable plateau.
     """
     from ..calculations.theory import grady_fragment_size
 
@@ -274,6 +325,13 @@ def run_strain_rate(args) -> pd.DataFrame:
     records = []
     loaded_cases = []
     grady_sizes = {}
+    if method == "PD":
+        warnings.warn(
+            "PD strain-rate scaling uses the last saved RAW fragment snapshot "
+            "at each rate. Raw counts did not necessarily stabilise; "
+            "interpret the fitted exponent as provisional.",
+            stacklevel=2,
+        )
     for directory in directories:
         if not (directory / "summary.out").is_file():
             warnings.warn(
@@ -285,7 +343,13 @@ def run_strain_rate(args) -> pd.DataFrame:
         try:
             case = load_case(method, directory)
             rate = _strain_rate(case, directory)
-            size, count, source, snapshot_time = _fragment_length(case)
+            if method == "PD":
+                size, count, source, snapshot_time, snapshot_step = (
+                    _pd_raw_fragment_length(case)
+                )
+            else:
+                size, count, source, snapshot_time = _fragment_length(case)
+                snapshot_step = None
         except (FileNotFoundError, ValueError, KeyError) as exc:
             warnings.warn(f"Skipping {directory.name}: {exc}", stacklevel=2)
             continue
@@ -305,6 +369,11 @@ def run_strain_rate(args) -> pd.DataFrame:
                 "num_fragments": count,
                 "size_source": source,
                 "fragment_snapshot_time": snapshot_time,  # seconds
+                "fragment_snapshot_step": snapshot_step,  # PD raw snapshot
+                "snapshot_selection": (
+                    "last_saved_raw_unverified" if method == "PD"
+                    else "last_saved"
+                ),
                 "final_simulation_time": case.summary.get("physical_time"),
                 "stopping_reason": case.summary.get("stopping_reason", ""),
             }
@@ -382,13 +451,15 @@ def run_strain_rate(args) -> pd.DataFrame:
     fig, _ = plot_strain_rate(
         rates,
         sizes,
-        method=method,
+        method="PD raw" if method == "PD" else method,
         fit=fit,
         theory_sizes=theory_sizes,
         size_unit="mm",
         characteristic_rate=characteristic_rate,
         characteristic_size=characteristic_size,
     )
+    if method == "PD":
+        fig.axes[0].set_title("PD raw fragments — last saved snapshots")
     fig.tight_layout()
 
     print(f"\n{method} strain-rate sweep: {sweep_dir}")
@@ -415,7 +486,12 @@ def run_strain_rate(args) -> pd.DataFrame:
 
     save = args.save or args.output is not None
     if save:
-        figure_path = output_path(method, sweep_dir, args.output, "mean_fragment_size")
+        figure_path = output_path(
+            method,
+            sweep_dir,
+            args.output,
+            "mean_fragment_size_raw" if method == "PD" else "mean_fragment_size",
+        )
         if high_directory is not None and args.output is None:
             figure_path = figure_path.with_name(
                 figure_path.stem + "_mixed_mesh" + figure_path.suffix

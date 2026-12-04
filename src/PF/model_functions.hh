@@ -22,6 +22,7 @@ struct PhaseFieldParameters {
   std::string diagnostics_file;
   std::string fragment_file;
   akantu::Real max_time;
+  bool enable_early_stopping = true;
 };
 
 /**
