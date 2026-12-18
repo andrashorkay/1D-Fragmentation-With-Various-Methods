@@ -1,0 +1,26 @@
+PF LOW-RATE ENERGY-CACHE PROBE
+Job: 42630891 | reference: 42627357 | strain rate: 100 s^-1
+Reassembly is a DIAGNOSTIC intervention; probe trajectory is not a baseline.
+Energy converted from J to mJ for equivalent 1 mm^2 cross-section (/50).
+Probe rows: 537 | saved energy records: 532
+Time covered by probe (us): 0.001504 to 7.998755
+
+REASSEMBLY AT THE SAME DISPLACEMENT / DAMAGE STATE
+Max absolute change in potential energy: 0 mJ at 0.001504 us (signed +0 mJ)
+Max relative potential-energy change: 0
+Max absolute left-reaction change: 0 N at 0.001504 us (signed +0 N)
+Max absolute right-reaction change: 0 N at 0.001504 us (signed +0 N)
+5-8 us: max |delta Epot|: 0 mJ
+
+ENERGY-BALANCE RESIDUAL OF INSTRUMENTED RUN
+Final first-saved-reference residual: +0.0531890383 mJ
+Peak |first-saved-reference residual|: 0.0583727662 mJ
+Final phase-field energy: 0.122713605 mJ
+Final solver-reference residual: +0.0531890789 mJ
+
+ORIGINAL LOW-RATE RUN (REFERENCE ONLY)
+Original saved every ~75 ns; probe records are finer.
+Max |probe residual - original residual| at original sample times (overlap): 6.9388939e-17 mJ
+Warning: the reassembly may itself change the subsequently integrated trajectory.
+
+DIAGNOSTIC: reassembly did not measurably change potential energy or support reactions. This argues AGAINST a simple stale-internal-force cache as the origin of the residual. It does NOT validate the phase energy/coupler.

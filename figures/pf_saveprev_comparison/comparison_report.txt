@@ -1,0 +1,84 @@
+PF: EFFECT OF phase.savePreviousState()
+Reference area: 1 mm²; PF effective area for N=200: 50 mm²; energies divided by 50.
+Residual R = (E_total(t)-E_total(first saved)) - (W(t)-W(first saved)).
+Comparison is meaningful only if material field hashes match and numerical parameters are unchanged.
+The result can rule in/out this specific code change; it does not prove the underlying energy balance is correct.
+
+=== 100 s⁻¹; 200 / 700 MPa ===
+Before: localised_lowrate_42627357 | After: localised_lowrate_42632103
+Field SHA256 match: True
+Executable hash changed: True
+Numerical settings: match
+Final fragments: 4 -> 4
+First damage (µs): 5.41269136 -> 5.41269136
+Final mean damage: 0.09231883 -> 0.09231883
+Final phase-field energy (mJ): 0.122340299 -> 0.122340299
+Final residual (mJ): +0.0525797181 -> +0.0525797181
+Peak |residual| (mJ): 0.05833278 -> 0.05833278
+Minimum residual (mJ): -0.00478563725 -> -0.00478563725
+Max |R_after(t)-R_before(t)| over overlap (mJ): 0
+Max |Ephase_after(t)-Ephase_before(t)| over overlap (mJ): 0
+Final total-energy change (mJ): 0.362577592 -> 0.362577592
+Final boundary-work change (mJ): 0.309997874 -> 0.309997874
+
+=== 10⁵ s⁻¹; 200 / 700 MPa ===
+Before: localised_42625642 | After: localised_42632104
+Field SHA256 match: True
+Executable hash changed: True
+Numerical settings: match
+Final fragments: 2 -> 2
+First damage (µs): 0.00541269136 -> 0.00541269136
+Final mean damage: 0.9699092 -> 0.9699092
+Final phase-field energy (mJ): 2.06637322 -> 2.06637322
+Final residual (mJ): -1.21772343 -> -1.21772343
+Peak |residual| (mJ): 2.47102954 -> 2.47102954
+Minimum residual (mJ): -2.47102954 -> -2.47102954
+Max |R_after(t)-R_before(t)| over overlap (mJ): 0
+Max |Ephase_after(t)-Ephase_before(t)| over overlap (mJ): 0
+Final total-energy change (mJ): 4.48149695 -> 4.48149695
+Final boundary-work change (mJ): 5.69922038 -> 5.69922038
+
+=== 10⁵ s⁻¹; 200 / 500 MPa ===
+Before: localised_42625006 | After: localised_42632285
+Field SHA256 match: True
+Executable hash changed: True
+Numerical settings: match
+Final fragments: 2 -> 2
+First damage (µs): 0.00541269136 -> 0.00541269136
+Final mean damage: 0.9777678 -> 0.9777678
+Final phase-field energy (mJ): 1.50610553 -> 1.50610553
+Final residual (mJ): -0.224074483 -> -0.224074483
+Peak |residual| (mJ): 1.33573991 -> 1.33573991
+Minimum residual (mJ): -1.33573991 -> -1.33573991
+Max |R_after(t)-R_before(t)| over overlap (mJ): 0
+Max |Ephase_after(t)-Ephase_before(t)| over overlap (mJ): 0
+Final total-energy change (mJ): 4.33233517 -> 4.33233517
+Final boundary-work change (mJ): 4.55640965 -> 4.55640965
+
+=== 10⁵ s⁻¹; original material field ===
+Before: damage_onset_42613226 | After: damage_onset_42631858
+Field SHA256 match: True
+Executable hash changed: True
+Numerical settings: match
+Final fragments: 2 -> 2
+First damage (µs): 0.00661551166 -> 0.00661551166
+Final mean damage: 0.953992 -> 0.953992
+Final phase-field energy (mJ): 0.562298747 -> 0.562298747
+Final residual (mJ): +0.00637131302 -> +0.00637131302
+Peak |residual| (mJ): 0.351460749 -> 0.351460749
+Minimum residual (mJ): -0.351460749 -> -0.351460749
+Max |R_after(t)-R_before(t)| over overlap (mJ): 0
+Max |Ephase_after(t)-Ephase_before(t)| over overlap (mJ): 0
+Final total-energy change (mJ): 1.62465241 -> 1.62465241
+Final boundary-work change (mJ): 1.6182811 -> 1.6182811
+
+SKIPPED CASES:
+None
+
+INTERPRETATION:
+- If before/after energy and damage histories overlap, savePreviousState() does not fix the observed residual.
+- If they differ, inspect how damage onset and phase energy change; do not assume that a smaller residual alone validates the formulation.
+- If field hashes differ or simulation settings differ, do not attribute changes solely to savePreviousState().
+- The high-rate original case is a 15 ns onset diagnostic; the low-rate case covers 25 µs.
+
+Figures and CSV files saved in: /home/andras/Documents/MA3/project/figures/pf_saveprev_comparison

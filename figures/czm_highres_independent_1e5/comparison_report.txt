@@ -1,0 +1,51 @@
+HIGH-RESOLUTION CZM: CONTACT VERSUS NO CONTACT
+Independent material field, N=10000, 1e5/s, 0.5 us, dt factor 0.05
+Energies in mJ; fragment sizes in um; h = 0.5 um
+Solver residual sign convention: (Etotal-Einitial)-W = -energy_error
+
+mode                                    No contact      Contact
+final_time_us                            0.4999974    0.4999974
+saved_rows                                     832          832
+timestep_ns                            0.003007051  0.003007051
+final_fragments                                 43           42
+first_multiple_fragments_us             0.04029448   0.04029448
+final_count_first_stable_us             0.07337204    0.3440066
+fragment_size_mean_um                     116.2791     119.0476
+fragment_size_median_um                        110          112
+fragment_size_std_um                      34.89141      35.1703
+fragment_size_min_um                            54           54
+fragment_size_p10_um                          78.2         78.1
+fragment_size_p90_um                           156        163.4
+fragment_size_max_um                           216          216
+fragment_length_sum_mm                           5            5
+small_fragments_less_5_dx                        0            0
+small_fragments_less_10_dx                       0            0
+final_kinetic_mJ                          205.2052     204.4126
+final_elastic_mJ                      0.0007061044   0.06634064
+final_reversible_cohesive_mJ          8.609415e-09   0.04514326
+final_fracture_mJ                         3.264481     3.504411
+final_contact_mJ                                 0            0
+max_abs_contact_mJ                               0            0
+final_external_work_mJ                    5.345349      4.90624
+total_energy_change_first_saved_mJ        5.342001     4.900138
+final_solver_residual_mJ              1.421902e-05 -0.002739731
+max_abs_solver_residual_mJ            1.631419e-05  0.005345789
+final_residual_per_external_work_pct  0.0002660074   0.05584176
+final_left_reaction_N                    -1.043353    -171.6441
+final_right_reaction_N                   0.6715088     47.05492
+max_avg_stress_MPa                        245.5923     245.5923
+
+ENERGY AND FRAGMENTATION CHECKPOINTS
+      mode  requested_time_us  actual_time_us  num_fragments  kinetic_change_mJ  elastic_change_mJ  reversible_cohesive_mJ  fracture_mJ  contact_mJ  work_change_mJ  solver_residual_mJ
+No contact               0.05        0.049917             20            1.03772          0.0405045                0.507131      3.01353           0         4.59889         1.62653e-05
+No contact                0.1       0.0998341             43            2.07475         -0.0023662              0.00518575      3.26443           0           5.342         1.42007e-05
+No contact                0.2         0.20027             43            2.08012         -0.0026343             1.74519e-06      3.26448           0         5.34197         1.41464e-05
+No contact                0.3        0.300104             43            2.08016        -0.00265552              5.0631e-09      3.26448           0         5.34199         1.42107e-05
+No contact                0.4        0.399938             43            2.08017        -0.00264055                       0      3.26448           0         5.34202         1.41956e-05
+No contact                0.5        0.499997             43            2.08016        -0.00263957             8.60941e-09      3.26448           0           5.342          1.4219e-05
+   Contact               0.05        0.049917             20            1.03157          0.0473584                0.506352      3.01349           0         4.59889        -0.000104053
+   Contact                0.1       0.0998341             41           0.582586          0.0885255                 0.12441      3.27325           0         4.07024         -0.00145701
+   Contact                0.2         0.20027             41           0.796556          0.0860952               0.0807863      3.38051           0         4.34742         -0.00346316
+   Contact                0.3        0.300104             41           0.758643          0.0803273               0.0616364      3.44486           0          4.3494          -0.0039107
+   Contact                0.4        0.399938             42           0.106725          0.0725414                0.043778      3.48083           0         3.70838         -0.00448843
+   Contact                0.5        0.499997             42            1.28759           0.062995               0.0451433      3.50441           0         4.90289         -0.00273973

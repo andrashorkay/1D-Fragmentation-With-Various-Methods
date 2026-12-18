@@ -1,0 +1,3 @@
+case,total_raw_fragments,tiny_fragments,tiny_near_boundaries,tiny_in_interior,interior_raw_cuts,interior_segments,interior_fragments_ge_5dx
+Original PD,48,2,0,2,43,44,41
+MATLAB-style PD,125,77,75,2,43,44,41

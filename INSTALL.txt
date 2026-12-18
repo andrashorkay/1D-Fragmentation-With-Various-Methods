@@ -1,0 +1,5 @@
+1. Unzip this archive into ~/Documents/MA3/project/ (the project root).
+2. On your laptop: python -m pip install -r pd_visualisation_requirements.txt
+3. Verify past simulations: python -m pd_visualisation --project . --skip-movies --skip-stress --skip-bonds --skip-connectivity
+4. Generate every figure and movie: python -m pd_visualisation --project . --movie-format mp4
+5. Read PD_VISUALISATION_README.md for detailed usage and scientific caveats.

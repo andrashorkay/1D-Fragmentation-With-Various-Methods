@@ -1,0 +1,34 @@
+PF THREE-STAGE ENERGY TRANSFER PROBE — 100 s^-1, 3 localised cracks
+Job: 42633700; reference job: 42632103; 5321 recorded solver steps
+All energies below are mJ equivalent to a 1 mm2 cross-section (PF /50).
+R = (E_after - E_before) - W; +R means recorded energy exceeds work.
+Three components: R_total = R_mechanical + R_damage + (W_mechanical - W_postdamage).
+The last component is an INTERNAL-FORCE reaction-work estimate difference,
+not yet a validated dynamic constraint-reaction correction.
+
+ACCUMULATED ENERGY-BALANCE CONTRIBUTIONS (through 8 us)
+Mechanical update: cumulative -0.001974928 mJ; largest step -0.000183894 mJ at 5.695354 us
+Damage update (zero boundary motion): cumulative +0.055159712 mJ; largest step +0.008210568 mJ at 5.702872 us
+Reaction-work timing difference: cumulative +0.000000000 mJ; largest step +0.000000000 mJ at 0.001504 us
+TOTAL: cumulative +0.053184784 mJ
+Max discrepancy in algebraic decomposition: 1.149e-15 mJ
+Probe cumulative vs recorded energies.out, first-saved reference: max abs diff 1.189e-14 mJ
+
+DAMAGE-UPDATE SPECIFIC CHECKS
+Accumulated elastic-energy change during damage updates: -0.067553893 mJ
+Accumulated phase-energy change during damage updates: +0.122713605 mJ
+Accumulated kinetic-energy change during damage updates: +0.000000000 mJ
+Peak |boundary reaction change across damage update|, left: 0 N
+Peak |boundary reaction change across damage update|, right: 0 N
+Damage event rows (4.7–7.5 us): 1863
+Final energy residual from saved energies.out (first-saved reference): +0.053189038 mJ
+
+CONTROL: COMPARE WITH UNSPLIT COUPLER BASELINE
+Max |energy residual difference| at identical saved steps: 6.938894e-17 mJ
+Max |phase energy difference| at identical saved steps: 0.000000e+00 mJ
+A non-negligible difference means instrumentation or splitting changed the trajectory; interpret cautiously.
+
+PHYSICAL INTERPRETATION
+The damage substep has no prescribed displacement increment, so its energy change
+directly measures the discrete elastic + fracture-energy transfer at fixed kinematic state.
+It is not sufficient by itself to identify a bug; check the full residual decomposition.

@@ -1,0 +1,46 @@
+PF HIGH-RATE ENERGY CONTROL — COPYABLE REPORT
+Strain rate: 1e5 s^-1 | Mesh parameter N: 200 | duration: ~0.1 us
+Area-normalisation: PF A = 5e-05 m2; reference A = 1e-06 m2; divide J by 50
+Note: energies below are changes from first SAVED sample unless noted.
+
+[Damaged AT1]
+  path = /home/andras/Documents/MA3/project/data/PF/test_42331039
+  saved rows = 33
+  first saved time (us) = 0.00300705
+  final time (us) = 0.09923267
+  first saved kinetic energy (J, unnormalised) = 10.15828125
+  total energy change (mJ, equivalent 1 mm2) = 3.847720
+  external work change (mJ, equivalent 1 mm2) = 3.666761
+  final residual from first saved row (mJ) = 0.180960
+  max |residual from first saved row| (mJ) = 0.298824
+  final solver-reference residual (mJ) = 0.221585
+  max |solver-reference residual| (mJ) = 0.258199
+  phase-field energy final (mJ, equivalent 1 mm2) = 0.759566
+  max damage in last saved nodal snapshot = 1.00000000e+00
+  last nodal snapshot = /home/andras/Documents/MA3/project/data/PF/test_42331039/fields/nodal_330.out
+
+[Elastic control]
+  path = /home/andras/Documents/MA3/project/data/PF/elastic_control_42592552
+  saved rows = 33
+  first saved time (us) = 0.00300705
+  final time (us) = 0.09923267
+  first saved kinetic energy (J, unnormalised) = 10.15828125
+  total energy change (mJ, equivalent 1 mm2) = 91.002253
+  external work change (mJ, equivalent 1 mm2) = 91.002253
+  final residual from first saved row (mJ) = 0.000000
+  max |residual from first saved row| (mJ) = 0.000000
+  final solver-reference residual (mJ) = 0.040625
+  max |solver-reference residual| (mJ) = 0.040625
+  phase-field energy final (mJ, equivalent 1 mm2) = 0.000000
+  max damage in last saved nodal snapshot = 0.00000000e+00
+  last nodal snapshot = /home/andras/Documents/MA3/project/data/PF/elastic_control_42592552/fields/nodal_330.out
+
+ELASTIC CONTROL VALIDATION
+  phase energy <=1e-8 mJ? True
+  max final damage <=1e-10? True
+
+INTERPRETATION GUIDE
+- If elastic control residual is small compared with damaged AT1, investigate damage coupling/work integration.
+- If both residuals are similar, investigate the boundary-work and explicit dynamics calculation.
+- A small elastic residual does not by itself validate full AT1 fracture-energy accounting.
+- The solver-reference residual includes any first-step offset; the first-saved residual removes that offset.
